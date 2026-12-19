@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Planner de entregas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="theme-color" content="#bfe3ee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -107,6 +111,7 @@ window.ATUALIZADO = "19/12/2026";
 window.DADOS = [
   {cliente:"jellyyyyyy", servico:"Sad Meme YCH", entrega:"2026-12-19", coluna:"WIP", obs:"", entregue:true},
   {cliente:"iminqri", servico:"Couple / Ship Illustration", entrega:"2026-12-29", coluna:"Ready", obs:"", entregue:false},
+  {cliente:"Jemz", servico:"Phone YCH", entrega:"2027-01-01", coluna:"Ready", obs:"Menino, sardas, olhos cor de mel com corações.", entregue:false},
   {cliente:"SourPatchDiDi", servico:"Couple / Ship Illustration", entrega:"2027-01-01", coluna:"WIP", obs:"Quase pronto!", entregue:false},
   {cliente:"daisybellemccree", servico:"Couple / Ship Illustration", entrega:"2027-01-15", coluna:"Ready", obs:"", entregue:false},
   {cliente:"dreatonin", servico:"Couple / Ship Illustration", entrega:"2027-02-05", coluna:"WIP", obs:"", entregue:false},
@@ -148,7 +153,7 @@ function situ(it){const n=diff(hoje(),ent(it));
 const abertas=()=>items.filter(i=>!done(i)).sort((a,b)=>ent(a)-ent(b));
 function render(){
  const a=abertas(),el=$('next');
- if(!window.DADOS)el.textContent='Não achei o arquivo dados.js nesta pasta.';
+ if(!window.DADOS)el.textContent='Não consegui carregar as encomendas. Tente recarregar a página.';
  else if(!a.length)el.textContent='Nenhuma entrega pendente.';
  else{const p=a[0],s=situ(p),e=ent(p);el.innerHTML='Próxima: <strong>'+esc(p.cliente)+'</strong>, '+DIAS[e.getDay()]+' '+dm(e)+' · <b>'+esc(s.txt)+'</b> · '+a.length+' a fazer'}
  $('upd').textContent=window.ATUALIZADO?'Atualizado em '+window.ATUALIZADO+'. Puxe a tela para baixo (ou F5) para ver a versão mais nova.':'';
@@ -172,6 +177,10 @@ $('prox').onclick=()=>{vis=new Date(vis.getFullYear(),vis.getMonth()+1,1);render
 document.querySelectorAll('[data-fil]').forEach(b=>b.onclick=()=>{fil=b.dataset.fil;document.querySelectorAll('[data-fil]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 render();
 }
+// Offline: guarda a última versão no aparelho. Com internet, sempre busca a mais nova primeiro.
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const offl=()=>{const u=document.getElementById('upd');if(!navigator.onLine&&u&&!u.dataset.off){u.dataset.off=1;u.textContent='Sem internet: mostrando a última versão salva. '+u.textContent}};
+addEventListener('offline',offl);offl();
 </script>
 </body>
 </html>
