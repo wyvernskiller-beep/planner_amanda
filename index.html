@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Planner de entregas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8eef0);--sea:light-dark(#bfe3ee,#16384a);--brown:light-dark(#a8551b,#e39a62);--route:light-dark(#d6127e,#ff5cad);--line:light-dark(#d9d6c4,#2a4250);--panel:light-dark(#ffffff,#122733);--muted:light-dark(#4f5f66,#a7b6bc);--off:light-dark(#ece8d6,#1a3140);--late:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,36px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px}
+h2{font-weight:800;font-size:22px;line-height:1.15;margin:0 0 12px}
+.top{background:var(--sea)}
+.next{font-size:clamp(18px,2.4vw,24px);margin:0}
+.next b{color:var(--route)}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button,.quick button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font:600 15px Overpass,sans-serif;min-height:40px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cards{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;align-items:center}
+.card.hi{outline:2px solid var(--route)}
+.count{border-radius:10px;text-align:center;padding:10px 4px;background:var(--off)}
+.count .n{font-weight:800;font-size:34px;line-height:1}
+.count .u{font-size:13px}
+.count.late{background:var(--late);color:#fff}.count.soon{background:var(--route);color:#fff}.count.mid{background:var(--brown);color:#fff}.count.done{background:var(--sea)}
+.who{font-weight:800;font-size:19px;line-height:1.2}
+.what{color:var(--muted)}
+.when{font-weight:600;margin-top:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;background:var(--off)}
+.tag.wip{background:var(--sea)}
+.obs{margin-top:6px;font-size:14px;border-left:3px solid var(--route);padding-left:8px}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.act button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;font:14px Overpass,sans-serif;padding:6px 12px;min-height:38px;cursor:pointer}
+.act button.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act button.danger{border-color:var(--late);color:var(--late)}
+.card.isdone{opacity:.65}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.side{display:grid;gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calhead b{font-size:18px;font-weight:800;text-transform:capitalize}
+.calhead button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;width:44px;height:44px;font-size:20px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.cal .wd{font-size:13px;color:var(--muted);padding-bottom:4px}
+.cal button{aspect-ratio:1;border:0;border-radius:8px;background:transparent;color:var(--ink);font:600 15px Overpass,sans-serif;cursor:default;position:relative;padding:0}
+.cal button.out{opacity:.3}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal button.has{background:var(--brown);color:#fff;cursor:pointer}
+.cal button.has.soon{background:var(--route)}.cal button.has.late{background:var(--late)}
+.cal button.sel{outline:3px solid var(--ink);outline-offset:1px}
+.cal button i{position:absolute;top:2px;right:4px;font-size:11px;font-style:normal}
+.calnote{font-size:14px;color:var(--muted);margin:8px 0 0}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px Overpass,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--route);outline-offset:1px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quick button{min-height:36px;padding:4px 10px;font-size:14px}
+.btn{border:0;border-radius:6px;background:var(--route);color:#fff;font:700 16px Overpass,sans-serif;padding:10px 18px;min-height:44px;cursor:pointer;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.note{font-size:14px;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:flex;gap:12px;align-items:center;z-index:9}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:6px;padding:4px 10px;font:600 14px Overpass,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<section class="band top">
+ <div class="wrap">
+  <h1>Planner de entregas</h1>
+  <p class="next" id="next">Carregando…</p>
+  <p class="note" id="upd" style="margin:6px 0 0"></p>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap main">
+  <div>
+   <div class="tabs" role="group" aria-label="Filtro">
+    <button type="button" data-fil="abertas" aria-pressed="true">A fazer</button>
+    <button type="button" data-fil="entregues" aria-pressed="false">Entregues</button>
+    <button type="button" data-fil="todas" aria-pressed="false">Todas</button>
+   </div>
+   <div class="cards" id="lista"></div>
+  </div>
+  <div class="side">
+   <div class="panel">
+    <div class="calhead"><button type="button" id="prev" aria-label="Mês anterior">‹</button><b id="mes"></b><button type="button" id="prox" aria-label="Próximo mês">›</button></div>
+    <div class="cal" id="cal"></div>
+    <p class="calnote">Dias coloridos têm entrega. Clique num deles para achar a encomenda.</p>
+   </div>
+  </div>
+ </div>
+</section>
+<script>
+// Dados do planner. Quem atualiza: Lucas (com o Claude).
+// Cada encomenda: cliente, servico, entrega (AAAA-MM-DD), coluna (Ready/WIP/Pausado), obs, entregue (true/false)
+// Repo PÚBLICO: nada de valores, pagamentos ou problemas com cliente aqui. Isso fica só nos prints do OneDrive.
+window.ATUALIZADO = "19/12/2026";
+window.DADOS = [
+  {cliente:"jellyyyyyy", servico:"Sad Meme YCH", entrega:"2026-12-19", coluna:"WIP", obs:"", entregue:true},
+  {cliente:"iminqri", servico:"Couple / Ship Illustration", entrega:"2026-12-29", coluna:"Ready", obs:"", entregue:false},
+  {cliente:"SourPatchDiDi", servico:"Couple / Ship Illustration", entrega:"2027-01-01", coluna:"WIP", obs:"Quase pronto!", entregue:false},
+  {cliente:"daisybellemccree", servico:"Couple / Ship Illustration", entrega:"2027-01-15", coluna:"Ready", obs:"", entregue:false},
+  {cliente:"dreatonin", servico:"Couple / Ship Illustration", entrega:"2027-02-05", coluna:"WIP", obs:"", entregue:false},
+  {cliente:"Kira Fox", servico:"Surprise Doodle", entrega:"2027-02-10", coluna:"Ready", obs:"", entregue:false}
+];
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{if(!s)return null;const [y,m,d]=String(s).split('-').map(Number);return y?new Date(y,m-1,d):null};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const hoje=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const dm=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
+const items=(window.DADOS||[]).filter(i=>parse(i.entrega));
+let fil='abertas',selDia=null,vis=new Date(hoje().getFullYear(),hoje().getMonth(),1);
+const ent=i=>parse(i.entrega);
+// Botão "entregue": fica salvo só neste aparelho/navegador (localStorage).
+const KEY='planner-amanda-entregues';
+const idOf=i=>i.cliente+'|'+i.entrega;
+let marks={};try{marks=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch(e){}};
+const done=i=>!!(i.entregue||marks[idOf(i)]);
+let toastT=null;
+function toast(msg,undo){let t=document.querySelector('.toast');if(t)t.remove();clearTimeout(toastT);
+ t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button">Desfazer</button>':'');
+ if(undo)t.querySelector('button').onclick=()=>{undo();t.remove()};document.body.appendChild(t);toastT=setTimeout(()=>t.remove(),6000)}
+function situ(it){const n=diff(hoje(),ent(it));
+ if(done(it))return {cls:'done',n:'✓',u:'entregue',txt:'entregue'};
+ if(n<0)return {cls:'late',n:-n,u:-n===1?'dia de atraso':'dias de atraso',txt:'atrasou '+(-n)+(-n===1?' dia':' dias')};
+ if(n===0)return {cls:'soon',n:'hoje',u:'',txt:'é hoje'};
+ return {cls:n<=3?'soon':n<=10?'mid':'',n,u:n===1?'dia':'dias',txt:'faltam '+n+(n===1?' dia':' dias')}}
+const abertas=()=>items.filter(i=>!done(i)).sort((a,b)=>ent(a)-ent(b));
+function render(){
+ const a=abertas(),el=$('next');
+ if(!window.DADOS)el.textContent='Não achei o arquivo dados.js nesta pasta.';
+ else if(!a.length)el.textContent='Nenhuma entrega pendente.';
+ else{const p=a[0],s=situ(p),e=ent(p);el.innerHTML='Próxima: <strong>'+esc(p.cliente)+'</strong>, '+DIAS[e.getDay()]+' '+dm(e)+' · <b>'+esc(s.txt)+'</b> · '+a.length+' a fazer'}
+ $('upd').textContent=window.ATUALIZADO?'Atualizado em '+window.ATUALIZADO+'. Puxe a tela para baixo (ou F5) para ver a versão mais nova.':'';
+ let l=items.slice();if(fil==='abertas')l=l.filter(i=>!done(i));if(fil==='entregues')l=l.filter(i=>done(i));
+ l.sort((a,b)=>(done(a)-done(b))||(ent(a)-ent(b)));
+ $('lista').innerHTML=l.length?l.map(i=>{const s=situ(i),e=ent(i);return '<article class="card'+(done(i)?' isdone':'')+(selDia===iso(e)?' hi':'')+'" data-dia="'+iso(e)+'"><div class="count '+s.cls+'"><div class="n">'+esc(s.n)+'</div><div class="u">'+esc(s.u)+'</div></div><div><div class="who">'+esc(i.cliente)+'</div><div class="what">'+esc(i.servico)+'</div><div class="when">'+DIAS[e.getDay()]+', '+dm(e)+'/'+e.getFullYear()+'</div><div class="tags">'+(i.coluna?'<span class="tag'+(i.coluna==='WIP'?' wip':'')+'">'+esc(i.coluna)+'</span>':'')+'</div>'+(i.obs?'<div class="obs">'+esc(i.obs)+'</div>':'')+(i.entregue?'':'<div class="act">'+(marks[idOf(i)]?'<button type="button" data-undo="'+esc(idOf(i))+'">Desmarcar entregue</button>':'<button type="button" class="ok" data-ok="'+esc(idOf(i))+'">✓ Entreguei</button>')+'</div>')+'</div></article>'}).join(''):'<div class="empty">Nada aqui.</div>';
+ $('mes').textContent=MESES[vis.getMonth()]+' '+vis.getFullYear();
+ const h=iso(hoje()),por={};a.forEach(i=>{const k=i.entrega;(por[k]=por[k]||[]).push(i)});
+ const start=add(vis,-vis.getDay());let html=['D','S','T','Q','Q','S','S'].map(d=>'<span class="wd">'+d+'</span>').join('');
+ for(let k=0;k<42;k++){const d=add(start,k),key=iso(d),list=por[key]||[],ss=list.map(situ);
+  const w=ss.some(s=>s.cls==='late')?'late':ss.some(s=>s.cls==='soon')?'soon':'';
+  html+='<button type="button" class="'+[d.getMonth()!==vis.getMonth()?'out':'',key===h?'today':'',list.length?'has '+w:'',selDia===key?'sel':''].join(' ')+'" data-k="'+key+'"'+(list.length?' title="'+esc(list.map(i=>i.cliente).join(', '))+'"':' tabindex="-1"')+'>'+d.getDate()+(list.length>1?'<i>'+list.length+'</i>':'')+'</button>'}
+ $('cal').innerHTML=html;
+}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('button.has');if(!b)return;selDia=selDia===b.dataset.k?null:b.dataset.k;if(fil==='entregues'){fil='abertas';document.querySelectorAll('[data-fil]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fil==='abertas'))}render();const c=document.querySelector('.card[data-dia="'+selDia+'"]');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('button[data-ok],button[data-undo]');if(!b)return;
+ if(b.dataset.ok){const id=b.dataset.ok;marks[id]=true;salvar();render();toast('Marcado como entregue ✓',()=>{delete marks[id];salvar();render()})}
+ else{delete marks[b.dataset.undo];salvar();render();toast('Voltou para "A fazer"')}});
+$('prev').onclick=()=>{vis=new Date(vis.getFullYear(),vis.getMonth()-1,1);render()};
+$('prox').onclick=()=>{vis=new Date(vis.getFullYear(),vis.getMonth()+1,1);render()};
+document.querySelectorAll('[data-fil]').forEach(b=>b.onclick=()=>{fil=b.dataset.fil;document.querySelectorAll('[data-fil]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+render();
+}
+</script>
+</body>
+</html>
